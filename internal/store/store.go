@@ -24,10 +24,6 @@ type Store struct {
 
 // EnsureDatabase creates the target database if it does not already exist.
 // Connects to the default "postgres" admin database first since the target may not exist yet.
-//
-// Uses the ORIGINAL parsed connection config (mutated to target the "postgres" DB) so
-// TLS settings, cert paths, connect_timeout, and anything else the operator put in
-// DATABASE_URL are preserved for the admin connection too.
 func EnsureDatabase(databaseURL string) error {
 	cfg, err := pgxpool.ParseConfig(databaseURL)
 	if err != nil {
@@ -40,8 +36,7 @@ func EnsureDatabase(databaseURL string) error {
 	adminCfg := cfg.ConnConfig.Copy()
 	adminCfg.Database = "postgres"
 
-	// Startup timeouts — if PG is unreachable, fail fast with a clean error instead
-	// of hanging until Kubernetes' livenessProbe kills the pod minutes later.
+	// Startup timeouts — if PG is unreachable, fail fast with a clean error instead of hanging until Kubernetes' livenessProbe kills the pod minutes later.
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -68,11 +63,7 @@ func EnsureDatabase(databaseURL string) error {
 // SyncSchema applies pending migration files from migrations/ in sequence.
 // If a previous run crashed mid-migration, the schema_migrations table will be
 // in a "dirty" state. We DO NOT auto-fix dirty state — Force() only updates
-// metadata, it doesn't inspect the actual schema. Auto-forcing to the current
-// (failed) version would silently mark an unfinished migration as applied,
-// leaving the schema partially migrated with no warning. That's worse than a
-// loud failure.
-//
+// metadata, it doesn't inspect the actual schema.
 // On dirty state: SyncSchema returns an error pointing the operator at the
 // migrate CLI so they can inspect, roll back manually, and force to the last
 // known-good version before restarting the service.
