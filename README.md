@@ -240,7 +240,7 @@ Delivered in dependency order — foundation first, domain logic next, reliabili
 
 ## Contributing
 
-PodOptix is in active development. PRs, issues, and ideas are welcome.
+PodOptix is in active development. Contributions — PRs, issues, feature ideas, docs improvements — are welcome.
 
 ---
 
